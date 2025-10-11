@@ -1,12 +1,23 @@
-import React, { useState } from 'react';
-import data from '../app/data';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import Product from './Product';
 import AddForm from './Product/AddForm';
 
 let currentProductId = 9;
 
 export default function Home() {
-  const [products, setProducts] = useState(data);
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    async function getProducts() {
+      const products = await axios.get(
+        'https://68e9fc47f1eeb3f856e5a63c.mockapi.io/products'
+      );
+      setProducts(products.data);
+    }
+
+    getProducts();
+  }, []); // Put the empty array to make sure that the hook is executed only once
 
   function addProduct(product) {
     const newProduct = { id: ++currentProductId, ...product };
@@ -14,14 +25,20 @@ export default function Home() {
   }
 
   return (
-    <div>
+    <>
       <h1>New Products</h1>
-      <ul className="Home__products">
-        {products.map((product) => (
-          <Product key={product.id} item={product} />
-        ))}
-      </ul>
+      {
+        products.length > 0 ? (
+          <ul className="Home__products">
+            {products.map((product) => (
+              <Product key={product.id} item={product} />
+            ))}
+          </ul>
+        ) : (
+          <div>Loading products....</div>
+        )
+      }
       <AddForm addProduct={addProduct} />
-    </div>
+    </>
   );
 }
